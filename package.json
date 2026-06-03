@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sun Chain · FABE Sales Strategist</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --border: #e5e5e3;
+    --border-light: #efefed;
+    --text: #1a1a18;
+    --text-secondary: #6b6b68;
+    --accent: #7F77DD;
+    --accent-bg: #EEEDFE;
+    --accent-text: #3C3489;
+    --green: #1D9E75;
+    --green-bg: #E8F8F2;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-size: 15px; font-weight: 600; letter-spacing: -.3px; }
+  .logo span { color: var(--accent); }
+  .badge { font-size: 11px; background: var(--accent-bg); color: var(--accent-text); padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+
+  /* ── Layout ── */
+  .layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  /* ── Form Panel ── */
+  .form-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: sticky;
+    top: 72px;
+  }
+  .form-title { font-size: 14px; font-weight: 600; margin-bottom: 1.25rem; }
+
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    font-family: inherit;
+    transition: border-color .15s;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  textarea { resize: vertical; min-height: 52px; }
+
+  /* Role chips */
+  .role-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .rc {
+    font-size: 11px;
+    padding: 6px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.3;
+    transition: all .15s;
+    user-select: none;
+  }
+  .rc:hover { background: var(--bg); }
+  .rc.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-text); font-weight: 500; }
+
+  /* Generate button */
+  .btn-gen {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 10px;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: opacity .15s;
+  }
+  .btn-gen:hover { opacity: .85; }
+  .btn-gen:disabled { opacity: .4; cursor: not-allowed; }
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Output Panel ── */
+  .output-panel { min-height: 300px; }
+
+  .empty-state {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-secondary);
+  }
+  .empty-icon { font-size: 2.5rem; margin-bottom: .75rem; opacity: .4; }
+  .empty-state h2 { font-size: 15px; color: var(--text); margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; line-height: 1.6; }
+
+  /* Badges row */
+  .result-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1rem;
+  }
+  .meta-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  /* Section cards */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 10px;
+  }
+  .section-card:hover { border-color: #d5d5d3; }
+  .section-hd {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-bd {
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+  .section-bd strong { font-weight: 600; }
+  .section-bd .sub-hd {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-secondary);
+    margin: 14px 0 5px;
+  }
+  .section-bd .bullet {
+    padding: 2px 0 2px 14px;
+    position: relative;
+  }
+  .section-bd .bullet::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: var(--text-secondary);
+  }
+  .section-bd table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .section-bd td, .section-bd th {
+    padding: 6px 12px;
+    border: 1px solid var(--border-light);
+    text-align: left;
+  }
+  .section-bd tr:first-child td {
+    background: var(--bg);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary);
+  }
+
+  /* Accordion */
+  .section-card.collapsible .section-hd { cursor: pointer; }
+  .section-card.collapsible .section-hd::after { content: '›'; margin-left: auto; font-size: 16px; transition: transform .2s; }
+  .section-card.collapsible.open .section-hd::after { transform: rotate(90deg); }
+  .section-card.collapsible .section-bd { display: none; }
+  .section-card.collapsible.open .section-bd { display: block; }
+
+  /* Section colour accents */
+  .sc-1 { border-top: 2px solid #7F77DD; }
+  .sc-2 { border-top: 2px solid #1D9E75; }
+  .sc-3 { border-top: 2px solid #378ADD; }
+  .sc-4 { border-top: 2px solid #0077B5; }
+  .sc-5 { border-top: 2px solid #EF9F27; }
+  .sc-6 { border-top: 2px solid #E74C8B; }
+  .sc-7 { border-top: 2px solid #E55A4B; }
+  .sc-8 { border-top: 2px solid #8B5CF6; }
+  .sc-9 { border-top: 2px solid #EC6A2A; }
+  .sc-10 { border-top: 2px solid #059669; }
+  .sc-11 { border-top: 2px solid #0891B2; }
+  .sc-12 { border-top: 2px solid #7C3AED; }
+
+  .err-box {
+    background: #fff0f0;
+    color: #c0392b;
+    border: 1px solid #fcc;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; padding: 1rem; }
+    .form-panel { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sun Chain · <span>FABE</span> Strategist</div>
+  <span class="badge">12 區塊分析</span>
+</header>
+
+<div class="layout">
+
+  <!-- ── Left: Form ── -->
+  <div class="form-panel">
+    <div class="form-title">產品資料</div>
+
+    <div class="field">
+      <label>產品類別</label>
+      <select id="cat">
+        <option value="HANDLE">HANDLE 把手</option>
+        <option value="SLIDE">SLIDE 滑軌</option>
+        <option value="STORAGE">STORAGE 收納</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>產品名稱</label>
+      <input id="name" type="text" placeholder="例：Matte Black Bar Handle 160mm">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="field">
+        <label>目標國家</label>
+        <select id="country">
+          <option>USA</option>
+          <option>Germany</option>
+          <option>France</option>
+          <option>UK</option>
+          <option>Australia</option>
+          <option>South America</option>
+          <option>Southeast Asia</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>客戶類型</label>
+        <select id="ctype">
+          <option>Distributor</option>
+          <option>Kitchen Brand</option>
+          <option>Designer</option>
+          <option>OEM Factory</option>
+          <option>Retail</option>
+          <option>Hardware Store</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="field">
+        <label>MOT 階段</label>
+        <select id="mot">
+          <option>Entry</option>
+          <option>Conversion</option>
+          <option>Repurchase</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>風格定位</label>
+        <select id="style">
+          <option value="Modern">Modern</option>
+          <option value="Luxury">Luxury</option>
+          <option value="Natural">Natural</option>
+          <option value="Modern Transitional">Transitional</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="field">
+        <label>材質</label>
+        <input id="material" type="text" placeholder="Zinc Alloy / SS304">
+      </div>
+      <div class="field">
+        <label>表面處理</label>
+        <input id="finish" type="text" placeholder="Matte Black PVD">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="field">
+        <label>價格定位</label>
+        <select id="price">
+          <option value="Better">Better 主力款</option>
+          <option value="Good">Good 入門款</option>
+          <option value="Best">Best 旗艦款</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>安裝孔距</label>
+        <input id="install" type="text" placeholder="96/128/160mm">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>核心功能</label>
+      <input id="feature" type="text" placeholder="soft-close, 多尺寸, 標準孔距...">
+    </div>
+
+    <div class="field">
+      <label>客戶痛點</label>
+      <textarea id="pain" placeholder="例：缺貨風險、安裝困難、庫存管理..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>補充備註</label>
+      <textarea id="notes" placeholder="認證、MOQ、特殊工藝..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>使用角色 Role</label>
+      <div class="role-grid" id="rcRow">
+        <div class="rc on" data-val="Product Manager（PM）：關注產品規格、市場定位、產品線規劃">Product Manager<br><small>PM</small></div>
+        <div class="rc" data-val="Purchasing / Buyer：關注價格、交期、MOQ、認證合規">Purchasing<br><small>Buyer</small></div>
+        <div class="rc" data-val="SE / Technical Application：關注規格、材質、測試數據">SE / Tech<br><small>Application</small></div>
+        <div class="rc" data-val="Marketing / Trade Marketing：關注文案、視覺、展會">Marketing<br><small>Trade MK</small></div>
+        <div class="rc" data-val="Sales / Key Account：關注 SPIN、異議處理、交叉銷售">Sales<br><small>Key Account</small></div>
+      </div>
+      <input type="hidden" id="role" value="Product Manager（PM）：關注產品規格、市場定位、產品線規劃">
+    </div>
+
+    <div class="err-box" id="errBox"></div>
+
+    <button class="btn-gen" id="genBtn" onclick="generate()">
+      <span class="spinner" id="spin"></span>
+      <span id="btnTxt">產出 FABE 分析 ↗</span>
+    </button>
+  </div>
+
+  <!-- ── Right: Output ── -->
+  <div class="output-panel" id="outputPanel">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">⚡</div>
+      <h2>填入產品資料，立即產出 12 區塊分析</h2>
+      <p>FABE · LinkedIn Post · Exhibition Hook · SPIN<br>Market Outlook · Standard Trends · Fit Score</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Role chip toggle
+document.getElementById('rcRow').addEventListener('click', e => {
+  const c = e.target.closest('.rc');
+  if (!c) return;
+  document.querySelectorAll('.rc').forEach(x => x.classList.remove('on'));
+  c.classList.add('on');
+  document.getElementById('role').value = c.dataset.val;
+});
+
+async function generate() {
+  const btn = document.getElementById('genBtn');
+  const spin = document.getElementById('spin');
+  const btnTxt = document.getElementById('btnTxt');
+  const err = document.getElementById('errBox');
+  const panel = document.getElementById('outputPanel');
+  const g = id => document.getElementById(id).value || '(未填)';
+
+  const d = {
+    cat: g('cat'), name: g('name'), country: g('country'),
+    ctype: g('ctype'), mot: g('mot'), style: g('style'),
+    material: g('material'), finish: g('finish'), feature: g('feature'),
+    install: g('install'), price: g('price'), pain: g('pain'),
+    notes: g('notes'), role: g('role'),
+  };
+
+  btn.disabled = true;
+  spin.style.display = 'block';
+  btnTxt.textContent = '分析中...';
+  err.style.display = 'none';
+  panel.innerHTML = '<div class="empty-state"><div class="empty-icon" style="animation:spin .7s linear infinite;display:inline-block">⏳</div><h2>AI 正在生成分析...</h2><p>12 個區塊完整產出，約需 20–40 秒</p></div>';
+
+  const systemPrompt = `You are a senior B2B product marketing and sales strategist at Sun Chain, specializing in Kitchen Hardware, Furniture Hardware, Cabinet Handles, Drawer Slides, and Storage Solutions. Use professional international B2B tone. Avoid generic AI marketing language. Focus on commercial value, customer benefits, market logic, and business impact. Respond in Traditional Chinese (繁體中文) with English technical terms where appropriate.
+
+Structure your response with exactly these 12 sections using markdown headers:
+## 1. Market Positioning
+## 2. FABE Analysis
+### Feature
+### Advantage
+### Benefit
+### Emotional Value
+## 3. Top 3 Selling Points
+## 4. LinkedIn Post
+## 5. Exhibition Hook
+## 6. SPIN Selling Questions
+## 7. Objections & Responses
+## 8. Cross-selling Opportunities
+## 9. Visual Direction
+## 10. Market Outlook 2024–2030
+## 11. Standard vs. Optional Trends
+## 12. Product-Market Fit Score
+
+For section 10: include market size (USD), CAGR, key growth drivers for the target country.
+For section 11: use a table showing pitch/surface/material/function split (standard vs optional %).
+For section 12: score each dimension 1–10 in a table, give a total score and top 3 improvement actions.
+
+Role-based depth adjustment:
+- Product Manager: deepen 1, 2, 11, 12
+- Purchasing / Buyer: deepen pricing, MOQ, certification, section 8
+- SE / Technical: deepen material specs, installation, test data
+- Marketing / Trade MK: deepen 4, 5, 9
+- Sales / Key Account: deepen 6, 7, 8, add a cold outreach email draft`;
+
+  const userMsg = `Product: ${d.cat} — ${d.name}
+Country: ${d.country} | Customer: ${d.ctype} | MOT: ${d.mot}
+Style: ${d.style} | Material: ${d.material} | Finish: ${d.finish}
+Price: ${d.price} | Pitch: ${d.install} | Feature: ${d.feature}
+Pain Points: ${d.pain}
+Notes: ${d.notes}
+Role: ${d.role}`;
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 4000,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userMsg }]
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.content) throw new Error(data.error?.message || `Error ${res.status}`);
+    const text = data.content.map(b => b.text || '').join('\n');
+    renderOutput(text, d);
+  } catch (e) {
+    err.textContent = '⚠ 生成失敗：' + e.message;
+    err.style.display = 'block';
+    panel.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><h2>生成失敗</h2><p>請確認設定後重試</p></div>';
+  } finally {
+    btn.disabled = false;
+    spin.style.display = 'none';
+    btnTxt.textContent = '重新生成 ↗';
+  }
+}
+
+const ICONS = ['','📍','📋','⭐','💼','🏪','💬','⚠️','🔄','🎨','📈','📊','🎯'];
+
+function renderOutput(text, d) {
+  const panel = document.getElementById('outputPanel');
+  const roleLabel = document.querySelector('.rc.on').textContent.replace(/\n/g,' ').trim();
+
+  let html = `<div class="result-meta">
+    <span class="meta-badge">${d.cat}</span>
+    <span class="meta-badge">${d.name||'—'}</span>
+    <span class="meta-badge">${d.country}</span>
+    <span class="meta-badge">${d.ctype}</span>
+    <span class="meta-badge">${d.style}</span>
+    <span class="meta-badge">${d.price}</span>
+    <span class="meta-badge" style="background:var(--accent-bg);color:var(--accent-text);border-color:var(--accent)">${roleLabel}</span>
+  </div>`;
+
+  const sections = text.split(/\n(?=## \d)/);
+  sections.forEach(s => {
+    if (!s.trim()) return;
+    const lines = s.trim().split('\n');
+    const title = lines[0].replace(/^#+\s*/, '');
+    const body = lines.slice(1).join('\n').trim();
+    const num = parseInt((title.match(/^(\d+)/) || ['0','0'])[1]);
+
+    const formatted = body
+      .replace(/^### (.+)/gm, '<div class="sub-hd">$1</div>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/^\|(.+)\|$/gm, m => {
+        if (/^[\|\s\-:]+$/.test(m)) return '';
+        const cells = m.split('|').slice(1,-1)
+          .map(c => `<td>${c.trim()}</td>`).join('');
+        return `<tr>${cells}</tr>`;
+      })
+      .replace(/(<tr>[\s\S]*?<\/tr>\n?)+/g, t => `<table>${t}</table>`)
+      .replace(/^[-*] (.+)/gm, '<div class="bullet">$1</div>')
+      .replace(/^\d+\. (.+)/gm, '<div class="bullet">$1</div>');
+
+    const isLong = [10,11,12].includes(num);
+    html += `<div class="section-card sc-${num}${isLong ? ' collapsible open' : ''}">
+      <div class="section-hd">${ICONS[num]||'•'} ${title}</div>
+      <div class="section-bd">${formatted}</div>
+    </div>`;
+  });
+
+  panel.innerHTML = html;
+
+  // Accordion
+  panel.querySelectorAll('.section-card.collapsible .section-hd').forEach(hd => {
+    hd.addEventListener('click', () => hd.closest('.section-card').classList.toggle('open'));
+  });
+}
+</script>
+</body>
+</html>
